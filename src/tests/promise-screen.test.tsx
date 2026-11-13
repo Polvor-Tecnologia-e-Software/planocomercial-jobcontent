@@ -11,14 +11,14 @@ describe("PromiseScreen — hero", () => {
     const headings = screen.getAllByRole("heading", { level: 1 });
     expect(headings).toHaveLength(1);
     expect(headings[0]).toHaveTextContent(
-      "Descubra o que está impedindo sua empresa de crescer e receba um plano comercial para os próximos 90 dias.",
+      "Os leads diminuíram? Descubra o que está acontecendo.",
     );
   });
 
   it("exibe a subheadline", () => {
     render(<PromiseScreen onStart={() => {}} />);
     expect(
-      screen.getByText(/descubra onde estão seus gargalos, o que precisa mudar/i),
+      screen.getByText(/identifique possíveis gargalos que estão prejudicando a geração de oportunidades/i),
     ).toBeInTheDocument();
   });
 
@@ -45,12 +45,12 @@ describe("PromiseScreen — hero", () => {
 });
 
 describe("PromiseScreen — CTAs", () => {
-  it("tem os 3 CTAs 'Criar meu Plano Comercial' (hero, pilares, fechamento), todos chamando onStart", async () => {
+  it("tem os 3 CTAs 'Fazer meu diagnóstico gratuito' (hero, pilares, fechamento), todos chamando onStart", async () => {
     const user = userEvent.setup();
     const onStart = vi.fn();
     render(<PromiseScreen onStart={onStart} />);
 
-    const ctas = screen.getAllByRole("button", { name: "Criar meu Plano Comercial" });
+    const ctas = screen.getAllByRole("button", { name: "Fazer meu diagnóstico gratuito" });
     expect(ctas).toHaveLength(3);
 
     await user.click(ctas[0]);
@@ -62,7 +62,7 @@ describe("PromiseScreen — CTAs", () => {
 
   it("todo CTA é um <button> real (navegável por teclado, sem depender de hover)", () => {
     render(<PromiseScreen onStart={() => {}} />);
-    const ctas = screen.getAllByRole("button", { name: "Criar meu Plano Comercial" });
+    const ctas = screen.getAllByRole("button", { name: "Fazer meu diagnóstico gratuito" });
     for (const cta of ctas) {
       expect(cta.tagName).toBe("BUTTON");
     }

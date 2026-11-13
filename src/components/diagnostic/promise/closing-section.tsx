@@ -48,7 +48,7 @@ export function ClosingSection({ onStart }: ClosingSectionProps) {
             </p>
 
             <button type="button" onClick={onStart} className="promise-cta-button">
-              Criar meu Plano Comercial
+              Fazer meu diagnóstico gratuito
             </button>
 
             <p className="text-[13px] text-muted-foreground">

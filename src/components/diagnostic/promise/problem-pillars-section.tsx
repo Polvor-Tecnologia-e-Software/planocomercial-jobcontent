@@ -80,7 +80,7 @@ export function ProblemPillarsSection({ onStart }: ProblemPillarsSectionProps) {
         </div>
 
         <button type="button" onClick={onStart} className="promise-cta-button">
-          Criar meu Plano Comercial
+          Fazer meu diagnóstico gratuito
         </button>
       </div>
     </section>

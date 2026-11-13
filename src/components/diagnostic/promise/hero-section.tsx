@@ -25,16 +25,14 @@ export function HeroSection({ onStart }: HeroSectionProps) {
               className="promise-reveal text-[28px] leading-[1.15] font-extrabold tracking-tight sm:text-[44px]"
               data-delay="1"
             >
-              Descubra o que está impedindo sua empresa de crescer e receba um plano comercial
-              para os próximos 90 dias.
+              Os leads diminuíram? Descubra o que está acontecendo.
             </h1>
             <p
               className="promise-reveal max-w-[52ch] text-base leading-relaxed text-white/85 sm:text-[19px]"
               data-delay="2"
             >
-              Responda a um diagnóstico sobre sua operação de marketing e vendas e descubra onde
-              estão seus gargalos, o que precisa mudar e quais ações priorizar para chegar mais
-              perto da sua meta de crescimento.
+              Faça um diagnóstico gratuito e identifique possíveis gargalos que estão prejudicando
+              a geração de oportunidades e as vendas da sua empresa.
             </p>
 
             <button
@@ -43,7 +41,7 @@ export function HeroSection({ onStart }: HeroSectionProps) {
               className="promise-cta-button promise-reveal"
               data-delay="3"
             >
-              Criar meu Plano Comercial
+              Fazer meu diagnóstico gratuito
             </button>
 
             <p className="promise-reveal text-[13px] text-white/70" data-delay="4">
