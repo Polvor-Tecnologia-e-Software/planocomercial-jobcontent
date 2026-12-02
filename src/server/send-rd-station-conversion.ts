@@ -21,7 +21,7 @@ const MAX_ATTEMPTS = 3;
 export type SendRdStationConversionResult =
   | {
       status: "skipped";
-      reason: "not_configured" | "diagnostic_not_found" | "plan_not_ready" | "missing_email" | "consent_missing";
+      reason: "not_configured" | "diagnostic_not_found" | "plan_not_ready" | "missing_contact" | "consent_missing";
     }
   | { status: "already_sent" }
   | { status: "sent" }
@@ -39,7 +39,7 @@ function buildDiagnosticLink(appUrl: string, diagnosticId: string): string {
 }
 
 /** Dados do lead usados por QUALQUER conversão, incluindo a origem (cookie da RD ou UTMs). */
-function leadInputOf(lead: LeadRow & { email: string }): RdStationLeadInput {
+function leadInputOf(lead: LeadRow): RdStationLeadInput {
   return {
     email: lead.email,
     name: lead.name,
@@ -130,13 +130,15 @@ async function deliverConversion(params: {
 }
 
 /**
- * Conversão "plano-comercial-90-dias-captura": envio do formulário inicial
- * (nome, e-mail, empresa, site e origem). Chamada logo depois de criar o
- * diagnóstico (ver src/server/actions/start-diagnostic-action.ts), fora
- * do caminho da resposta — nunca atrasa nem bloqueia a jornada.
+ * Conversão "plano-comercial-90-dias-captura" (versão B): enviada quando a
+ * pessoa preenche o telefone no fim do quiz (ver
+ * src/server/actions/save-lead-phone-action.ts), já com empresa, site,
+ * telefone e origem. Antes disso o lead não tem nem e-mail nem telefone,
+ * então nada vai à RD na primeira tela. Fora do caminho da resposta —
+ * nunca atrasa nem bloqueia a jornada.
  *
- * LGPD: o consentimento (implícito) é gravado no próprio envio do
- * formulário — ver LGPD_CONSENT_VERSION em src/server/start-diagnostic.ts.
+ * LGPD: o consentimento é gravado junto com o telefone — ver
+ * PHONE_CONSENT_VERSION em src/server/save-lead-phone.ts.
  */
 export async function sendRdStationCaptureConversion(diagnosticId: string): Promise<SendRdStationConversionResult> {
   const env = parseServerEnv();
@@ -150,10 +152,11 @@ export async function sendRdStationCaptureConversion(diagnosticId: string): Prom
     leads.getLeadById(diagnostic.lead_id),
   ]);
   if (!company || !lead) return { status: "skipped", reason: "diagnostic_not_found" };
-  if (!lead.email) return { status: "skipped", reason: "missing_email" };
+  // Versão B: o lead é identificado pelo telefone, preenchido só no fim do
+  // quiz — sem ele (nem e-mail) não há como identificar o contato na RD.
+  if (!lead.phone && !lead.email) return { status: "skipped", reason: "missing_contact" };
   if (!lead.consent_given) return { status: "skipped", reason: "consent_missing" };
 
-  const email = lead.email;
   return deliverConversion({
     diagnosticId,
     leadId: lead.id,
@@ -161,7 +164,7 @@ export async function sendRdStationCaptureConversion(diagnosticId: string): Prom
     buildPayload: async () =>
       buildRdStationConversionPayload({
         conversionIdentifier: RD_CONVERSION_IDENTIFIERS.capture,
-        lead: leadInputOf({ ...lead, email }),
+        lead: leadInputOf(lead),
         company: { companyName: company.company_name, website: company.website, segment: company.segment },
         diagnostic: { diagnosticId, challengeLabel: null, primaryBottleneckLabel: null, confidenceLevel: null },
         // Link e respostas só na conversão final (pedido explícito).
@@ -216,14 +219,13 @@ export async function sendRdStationCompletedConversion(
   if (!company || !lead) {
     return { status: "skipped", reason: "diagnostic_not_found" };
   }
-  if (!lead.email) {
-    return { status: "skipped", reason: "missing_email" };
+  if (!lead.phone && !lead.email) {
+    return { status: "skipped", reason: "missing_contact" };
   }
   if (!lead.consent_given) {
     return { status: "skipped", reason: "consent_missing" };
   }
 
-  const email = lead.email;
   return deliverConversion({
     diagnosticId,
     leadId: lead.id,
@@ -235,7 +237,7 @@ export async function sendRdStationCompletedConversion(
         : null;
       return buildRdStationConversionPayload({
         conversionIdentifier: RD_CONVERSION_IDENTIFIERS.completed,
-        lead: leadInputOf({ ...lead, email }),
+        lead: leadInputOf(lead),
         company: { companyName: company.company_name, website: company.website, segment: company.segment },
         diagnostic: {
           diagnosticId,

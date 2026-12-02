@@ -2,13 +2,11 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { after } from "next/server";
 
 import { DatabaseError } from "@/lib/database";
 import { RD_TRACKING_COOKIES } from "@/lib/rd-station/config";
 import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
 import { startDiagnosticSchema } from "@/lib/validation/start-diagnostic";
-import { sendRdStationCaptureConversion } from "@/server/send-rd-station-conversion";
 import { startDiagnostic } from "@/server/start-diagnostic";
 import { readStoredUtmParams, withStoredUtm } from "@/server/utm";
 
@@ -24,7 +22,7 @@ function readTrackingCookie(value: string | undefined): string | undefined {
  * limitar abuso do formulário público, que dispara custo de IA e de crawl). */
 const RATE_LIMIT = { limit: 5, windowSeconds: 600 };
 
-type FieldName = "name" | "companyName" | "website" | "email" | "keywords";
+type FieldName = "companyName" | "website" | "keywords";
 
 // Só o tipo é exportado daqui — um arquivo "use server" só pode exportar
 // funções async (confirmado por erro de build real nesta versão do
@@ -52,10 +50,8 @@ export async function startDiagnosticAction(
   formData: FormData,
 ): Promise<StartDiagnosticActionState> {
   const parsed = startDiagnosticSchema.safeParse({
-    name: formData.get("name"),
     companyName: formData.get("companyName"),
     website: formData.get("website"),
-    email: formData.get("email"),
     keywords: formData.get("keywords"),
     utmSource: formData.get("utm_source"),
     utmMedium: formData.get("utm_medium"),
@@ -69,13 +65,7 @@ export async function startDiagnosticAction(
 
     for (const issue of parsed.error.issues) {
       const key = issue.path[0];
-      if (
-        key === "name" ||
-        key === "companyName" ||
-        key === "website" ||
-        key === "email" ||
-        key === "keywords"
-      ) {
+      if (key === "companyName" || key === "website" || key === "keywords") {
         // Mantém a primeira mensagem por campo.
         fieldErrors[key] ??= issue.message;
       }
@@ -125,10 +115,8 @@ export async function startDiagnosticAction(
 
   try {
     const diagnostic = await startDiagnostic({
-      name: parsed.data.name,
       companyName: parsed.data.companyName,
       website: parsed.data.website,
-      email: parsed.data.email,
       keywords: parsed.data.keywords,
       utm: formHasUtm
         ? {
@@ -162,20 +150,6 @@ export async function startDiagnosticAction(
 
     return { status: "error", formError };
   }
-
-  // Conversão "captura" na RD — depois da resposta (after), para nunca
-  // atrasar o redirecionamento nem quebrar a jornada se a RD falhar.
-  const capturedDiagnosticId = diagnosticId;
-  after(async () => {
-    try {
-      await sendRdStationCaptureConversion(capturedDiagnosticId);
-    } catch (error) {
-      console.error(
-        "[start-diagnostic-action] Falha inesperada ao enviar conversão de captura à RD:",
-        error instanceof Error ? error.message : error,
-      );
-    }
-  });
 
   // redirect() lança um sinal especial do Next.js — precisa ficar fora
   // do try/catch acima, senão o catch o interpretaria como um erro real.

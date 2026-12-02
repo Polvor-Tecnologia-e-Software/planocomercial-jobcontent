@@ -13,14 +13,15 @@ import type { DiagnosticRow } from "@/types/tables";
  * ajuste cosmético de redação) — cada versão enviada ao RD Station fica
  * rastreável por leads.consent_version.
  */
-const LGPD_CONSENT_VERSION = "capture-form-implicit-v1";
+const LGPD_CONSENT_VERSION = "capture-form-implicit-v2";
 
 export type StartDiagnosticInput = {
-  name: string;
+  /** Opcional — a versão B não pede nome nem e-mail na captura inicial. */
+  name?: string;
   companyName: string;
   /** Opcional — seção 4 do BRD: "aceitar ausência de site". */
   website?: string;
-  email: string;
+  email?: string;
   /** 5 a 10 palavras-chave que resumem o negócio, usadas para as oportunidades de SEO. */
   keywords: string[];
   utm?: {
@@ -67,8 +68,8 @@ export async function startDiagnostic(
 
   const lead = await leads.createLead({
     company_id: company.id,
-    name: input.name,
-    email: input.email,
+    name: input.name ?? null,
+    email: input.email ?? null,
     utm_source: input.utm?.source ?? null,
     utm_medium: input.utm?.medium ?? null,
     utm_campaign: input.utm?.campaign ?? null,

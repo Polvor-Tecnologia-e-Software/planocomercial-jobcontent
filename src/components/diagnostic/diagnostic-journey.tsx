@@ -1,60 +1,59 @@
-"use client";
-
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 
 import { TrackJourneyStep } from "@/components/analytics/track-journey-step";
-import { Container } from "@/components/layout/container";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
 import { CaptureForm } from "@/components/diagnostic/capture-form";
-import { PromiseScreen } from "@/components/diagnostic/promise-screen";
-
-type JourneyStep = "promise" | "capture";
-
-// Progresso exibido na barra do cabeçalho (seção 3.1 do BRD: barra por
-// macroetapa, sem expor contagem rígida de perguntas). Os próximos
-// valores (confirmação, desafio, meta...) serão adicionados junto com
-// cada nova tela da jornada.
-const PROGRESS_BY_STEP: Record<JourneyStep, number> = {
-  promise: 5,
-  capture: 15,
-};
+import { IcebergIllustration } from "@/components/diagnostic/iceberg-illustration";
+import { Logo } from "@/components/layout/logo";
+import { SiteFooter } from "@/components/layout/site-footer";
 
 /**
- * Orquestra a parte da jornada implementada até agora: Tela 1 (Promessa)
- * e a primeira captura (empresa, site, e-mail). Ao concluir a captura, a
- * Server Action redireciona para /diagnostico/[id] — a próxima etapa
- * (análise automática do site) ainda não implementada.
+ * Versão B da jornada: não existe mais a landing de promessa — o quiz
+ * começa direto nesta tela, que junta o hero (headline + iceberg) com o
+ * formulário de captura ao lado. Sem SiteHeader/barra de progresso aqui
+ * de propósito: a logo (um pouco maior) já fica dentro do hero. Ao enviar,
+ * a Server Action redireciona para /diagnostico/[id].
+ *
+ * Layout: no desktop, headline + iceberg na coluna da esquerda e o
+ * formulário na da direita; no celular, a ordem é headline → formulário →
+ * iceberg, para o formulário aparecer sem precisar rolar muito.
+ * Fonte Montserrat escopada pela classe "promise-screen" (globals.css).
  */
 export function DiagnosticJourney() {
-  const [step, setStep] = useState<JourneyStep>("promise");
-
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      {/* key: remonta ao trocar de etapa, disparando o evento da nova etapa. */}
-      <TrackJourneyStep key={step} step={step === "promise" ? "landing" : "form"} />
-      {/* Sem cabeçalho na tela inicial de propósito — ela já tem sua
-          própria logo grande no hero (ver promise/hero-section.tsx); um
-          segundo cabeçalho com logo no topo seria redundante. Volta a
-          aparecer a partir da captura, igual ao resto da jornada. */}
-      {step !== "promise" ? <SiteHeader progress={PROGRESS_BY_STEP[step]} /> : null}
-      <main className="flex flex-1 flex-col">
-        {step === "promise" ? (
-          // Sem Container aqui de propósito: as seções do layout aprovado
-          // (src/components/diagnostic/promise/*) são full-bleed (fundo
-          // até a borda da tela), cada uma com seu próprio envelope de
-          // largura máxima interno — um Container ancestral limitaria o
-          // fundo colorido a max-w-6xl, cortando o efeito.
-          <PromiseScreen onStart={() => setStep("capture")} />
-        ) : (
-          <Container className="flex flex-1 flex-col">
-            {/* useSearchParams() (usado dentro de CaptureForm para ler os
-                UTMs) exige um Suspense boundary ao redor de quem o chama. */}
-            <Suspense fallback={null}>
-              <CaptureForm />
-            </Suspense>
-          </Container>
-        )}
+      <TrackJourneyStep step="form" />
+      <main className="promise-screen flex flex-1 flex-col">
+        <section className="bg-gradient-promise-hero relative flex-1 overflow-hidden text-white">
+          <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-16">
+            <div className="py-5">
+              <Logo variant="light" size="md" />
+            </div>
+
+            <div className="grid grid-cols-1 gap-x-12 gap-y-8 pt-4 pb-12 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:pb-16">
+              <h1
+                className="promise-reveal max-w-[640px] text-[28px] leading-[1.15] font-extrabold tracking-tight sm:text-[44px] lg:col-start-1 lg:row-start-1 lg:self-end"
+                data-delay="1"
+              >
+                Os leads diminuíram? Descubra o que está acontecendo.
+              </h1>
+
+              <div
+                className="promise-reveal lg:col-start-2 lg:row-span-2 lg:row-start-1"
+                data-delay="2"
+              >
+                {/* useSearchParams() (usado dentro de CaptureForm para ler os
+                    UTMs) exige um Suspense boundary ao redor de quem o chama. */}
+                <Suspense fallback={null}>
+                  <CaptureForm />
+                </Suspense>
+              </div>
+
+              <div className="flex justify-center lg:col-start-1 lg:row-start-2 lg:justify-start lg:self-start">
+                <IcebergIllustration className="w-full max-w-[320px] sm:max-w-[520px]" />
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
       <SiteFooter />
     </div>

@@ -12,7 +12,8 @@ const MAX_SUMMARY_LENGTH = 5000;
 const MAX_QUIZ_ANSWER_LENGTH = 2000;
 
 export type RdStationLeadInput = {
-  email: string;
+  /** Opcional na versão B: o lead pode ser identificado só pelo telefone (preenchido no fim do quiz). */
+  email: string | null;
   name: string | null;
   personalPhone: string | null;
   mobilePhone: string | null;
@@ -53,14 +54,15 @@ export type BuildRdStationConversionPayloadInput = {
 };
 
 /**
- * Payload autorizado enviado ao RD Station. `conversion_identifier` e
- * `email` são sempre os únicos campos garantidos — todo o resto
+ * Payload autorizado enviado ao RD Station. `conversion_identifier` é o
+ * único campo garantido (o `email` só vai quando o lead tem um; na versão B
+ * o lead pode ser identificado só pelo telefone) — todo o resto
  * (contato, tráfego, campos personalizados) só aparece quando o dado
  * correspondente existe de verdade, nunca como string vazia ou "null".
  */
 export type RdStationConversionPayload = {
   conversion_identifier: string;
-  email: string;
+  email?: string;
 } & Partial<Record<string, string | number>>;
 
 function clean(value: string | null | undefined, maxLength = MAX_FIELD_LENGTH): string | undefined {
@@ -101,8 +103,10 @@ export function buildRdStationConversionPayload(
 
   const payload: RdStationConversionPayload = {
     conversion_identifier: conversionIdentifier,
-    email: lead.email,
   };
+
+  const email = clean(lead.email);
+  if (email) payload.email = email;
 
   const name = clean(lead.name);
   if (name) payload[RD_NATIVE_FIELDS.name] = name;

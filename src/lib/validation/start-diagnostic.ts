@@ -67,15 +67,6 @@ function splitKeywords(value: string): string[] {
 }
 
 export const startDiagnosticSchema = z.object({
-  name: z.preprocess(
-    toStringOrEmpty,
-    z
-      .string()
-      .trim()
-      .min(2, "Informe seu nome.")
-      .max(150, "Esse nome está muito longo."),
-  ),
-
   companyName: z.preprocess(
     toStringOrEmpty,
     z
@@ -96,16 +87,6 @@ export const startDiagnosticSchema = z.object({
         "Informe um site válido (ex.: suaempresa.com.br) ou deixe em branco.",
       )
       .optional(),
-  ),
-
-  // Qualquer e-mail válido — inclusive pessoal (Gmail, Hotmail etc.).
-  email: z.preprocess(
-    toStringOrEmpty,
-    z
-      .string()
-      .trim()
-      .min(1, "Informe seu e-mail.")
-      .email("Informe um e-mail válido (ex.: voce@email.com.br)."),
   ),
 
   // Palavras-chave que resumem o negócio (5 a 10) — usadas pela IA como

@@ -3,10 +3,8 @@ import { describe, expect, it } from "vitest";
 import { startDiagnosticSchema } from "@/lib/validation/start-diagnostic";
 
 const baseInput = {
-  name: "Maria Souza",
   companyName: "CodeBit Tecnologia",
   website: "",
-  email: "maria@codebit.com.br",
   keywords: "consultoria financeira, planejamento tributário, abertura de empresa, contabilidade, assessoria fiscal",
   utmSource: "",
   utmMedium: "",
@@ -41,16 +39,6 @@ describe("startDiagnosticSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("rejeita nome da pessoa muito curto", () => {
-    const result = startDiagnosticSchema.safeParse({ ...baseInput, name: "A" });
-    expect(result.success).toBe(false);
-  });
-
-  it("rejeita nome da pessoa ausente", () => {
-    const result = startDiagnosticSchema.safeParse({ ...baseInput, name: undefined });
-    expect(result.success).toBe(false);
-  });
-
   it("rejeita nome de empresa muito curto", () => {
     const result = startDiagnosticSchema.safeParse({ ...baseInput, companyName: "A" });
     expect(result.success).toBe(false);
@@ -64,26 +52,18 @@ describe("startDiagnosticSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("rejeita e-mail em formato inválido", () => {
+  it("não exige nome nem e-mail (versão B) e ignora os que vierem", () => {
     const result = startDiagnosticSchema.safeParse({
       ...baseInput,
-      email: "nao-e-um-email",
+      name: "Maria Souza",
+      email: "maria@codebit.com.br",
     });
-    expect(result.success).toBe(false);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data).not.toHaveProperty("name");
+      expect(result.data).not.toHaveProperty("email");
+    }
   });
-
-  it("rejeita e-mail ausente", () => {
-    const result = startDiagnosticSchema.safeParse({ ...baseInput, email: "" });
-    expect(result.success).toBe(false);
-  });
-
-  it.each(["maria@gmail.com", "maria@hotmail.com", "maria@yahoo.com.br", "maria@codebit.com.br"])(
-    "aceita qualquer e-mail válido, pessoal ou corporativo: %s",
-    (email) => {
-      const result = startDiagnosticSchema.safeParse({ ...baseInput, email });
-      expect(result.success).toBe(true);
-    },
-  );
 
   it("ignora um campo de telefone, mesmo se enviado (não faz mais parte do formulário)", () => {
     const result = startDiagnosticSchema.safeParse({ ...baseInput, phone: "(11) 98765-4321" });
@@ -106,17 +86,15 @@ describe("startDiagnosticSchema", () => {
     }
   });
 
-  it("aparam espaços em branco do nome da empresa e do e-mail", () => {
+  it("apara espaços em branco do nome da empresa", () => {
     const result = startDiagnosticSchema.safeParse({
       ...baseInput,
       companyName: "  CodeBit  ",
-      email: "  maria@codebit.com.br  ",
     });
 
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.companyName).toBe("CodeBit");
-      expect(result.data.email).toBe("maria@codebit.com.br");
     }
   });
 

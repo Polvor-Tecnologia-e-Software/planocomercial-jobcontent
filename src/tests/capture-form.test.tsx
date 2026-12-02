@@ -16,25 +16,32 @@ vi.mock("@/server/actions/start-diagnostic-initial-state", () => ({
 const { CaptureForm } = await import("@/components/diagnostic/capture-form");
 
 describe("CaptureForm", () => {
-  it("exibe os cinco campos da primeira captura, sem telefone", () => {
+  it("exibe só empresa, site e palavras-chave — sem nome, e-mail nem telefone", () => {
     render(<CaptureForm />);
 
-    expect(screen.getByLabelText("Seu nome")).toBeInTheDocument();
     expect(screen.getByLabelText("Nome da empresa")).toBeInTheDocument();
     expect(screen.getByLabelText(/Site da empresa/)).toBeInTheDocument();
-    expect(screen.getByLabelText("E-mail")).toBeInTheDocument();
     expect(screen.getByLabelText("Palavras-chave do negócio")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Seu nome")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("E-mail")).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/Telefone/)).not.toBeInTheDocument();
   });
 
-  it("marca nome, empresa, e-mail e palavras-chave como obrigatórios (site é opcional)", () => {
+  it("marca empresa e palavras-chave como obrigatórias (site é opcional)", () => {
     render(<CaptureForm />);
 
-    expect(screen.getByLabelText("Seu nome")).toBeRequired();
     expect(screen.getByLabelText("Nome da empresa")).toBeRequired();
-    expect(screen.getByLabelText("E-mail")).toBeRequired();
     expect(screen.getByLabelText("Palavras-chave do negócio")).toBeRequired();
     expect(screen.getByLabelText(/Site da empresa/)).not.toBeRequired();
+  });
+
+  it("reforça a importância de informar o site", () => {
+    render(<CaptureForm />);
+
+    expect(screen.getByText(/campo mais importante/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Site da empresa/)).toHaveAccessibleDescription(
+      /campo mais importante/i,
+    );
   });
 
   it("não exige mais e-mail corporativo", () => {
@@ -63,8 +70,10 @@ describe("CaptureForm", () => {
     expect(utmMedium).toHaveValue("cpc");
   });
 
-  it("exibe o botão de continuar", () => {
+  it("exibe o botão de CTA do diagnóstico gratuito", () => {
     render(<CaptureForm />);
-    expect(screen.getByRole("button", { name: "Continuar" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Fazer meu diagnóstico gratuito" }),
+    ).toBeInTheDocument();
   });
 });

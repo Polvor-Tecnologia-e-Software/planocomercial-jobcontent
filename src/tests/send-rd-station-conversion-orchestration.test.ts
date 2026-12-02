@@ -134,10 +134,10 @@ describe("sendRdStationConversion — pré-condições", () => {
     expect(sendConversion).not.toHaveBeenCalled();
   });
 
-  it("skipped (missing_email) quando o lead não tem e-mail", async () => {
-    getLeadById.mockResolvedValue(lead({ email: null }));
+  it("skipped (missing_contact) quando o lead não tem nem e-mail nem telefone", async () => {
+    getLeadById.mockResolvedValue(lead({ email: null, phone: null }));
     const result = await sendRdStationConversion("diagnostic-1");
-    expect(result).toEqual({ status: "skipped", reason: "missing_email" });
+    expect(result).toEqual({ status: "skipped", reason: "missing_contact" });
     expect(sendConversion).not.toHaveBeenCalled();
   });
 });
@@ -325,6 +325,27 @@ describe("sendRdStationCaptureConversion — envio do formulário inicial", () =
     expect(createIntegrationIfAbsent).toHaveBeenCalledWith(
       expect.objectContaining({ event_name: "plano-comercial-90-dias-captura" }),
     );
+  });
+
+  it("versão B: envia só com telefone, sem e-mail — o payload não leva a chave email", async () => {
+    getLeadById.mockResolvedValue(lead({ email: null, phone: "(44) 99709-3737" }));
+
+    const result = await sendRdStationCaptureConversion("diagnostic-1");
+
+    expect(result).toEqual({ status: "sent" });
+    const [payloadArg] = sendConversion.mock.calls[0];
+    expect(payloadArg).not.toHaveProperty("email");
+    expect(payloadArg.mobile_phone).toBe("+5544997093737");
+    expect(payloadArg.conversion_identifier).toBe("plano-comercial-90-dias-captura");
+  });
+
+  it("não envia (missing_contact) enquanto o lead não tem telefone nem e-mail", async () => {
+    getLeadById.mockResolvedValue(lead({ email: null, phone: null }));
+    expect(await sendRdStationCaptureConversion("diagnostic-1")).toEqual({
+      status: "skipped",
+      reason: "missing_contact",
+    });
+    expect(sendConversion).not.toHaveBeenCalled();
   });
 
   it("não envia sem consentimento nem sem API Key", async () => {

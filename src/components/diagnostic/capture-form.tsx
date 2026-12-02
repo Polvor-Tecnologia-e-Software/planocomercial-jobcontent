@@ -5,7 +5,6 @@ import { useFormStatus } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -28,21 +27,20 @@ function SubmitButton() {
   const { pending } = useFormStatus();
 
   return (
-    <Button
+    <button
       type="submit"
-      size="lg"
-      className="w-full sm:w-auto"
+      className="promise-cta-button w-full!"
       disabled={pending}
       aria-busy={pending}
     >
-      {pending ? "Criando seu plano..." : "Continuar"}
-    </Button>
+      {pending ? "Iniciando seu diagnóstico..." : "Fazer meu diagnóstico gratuito"}
+    </button>
   );
 }
 
 /**
- * Tela 2 (parte 1) — primeira captura da jornada: nome, empresa, site,
- * e-mail e palavras-chave do negócio (seção 4 do BRD). Ao enviar,
+ * Tela 2 (parte 1) — primeira captura da jornada: empresa, site e
+ * palavras-chave do negócio (seção 4 do BRD; na versão B, sem nome e e-mail). Ao enviar,
  * cria company + lead parcial + diagnostic (status "started") e
  * redireciona para a próxima etapa.
  *
@@ -66,10 +64,8 @@ export function CaptureForm() {
   );
   const searchParams = useSearchParams();
 
-  const [name, setName] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [website, setWebsite] = useState("");
-  const [email, setEmail] = useState("");
   const [keywords, setKeywords] = useState("");
 
   return (
@@ -78,16 +74,16 @@ export function CaptureForm() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className="flex flex-1 flex-col justify-center py-10 sm:py-16"
+      className="flex flex-col"
     >
       <Card>
         <CardHeader className="gap-2">
           <CardTitle className="text-xl sm:text-2xl">
-            Vamos conhecer sua empresa
+            Faça um diagnóstico gratuito
           </CardTitle>
           <CardDescription>
-            Leva menos de um minuto. Depois disso, identificamos boa parte do resto
-            automaticamente pelo seu site.
+            Identifique possíveis gargalos que estão prejudicando a geração de
+            oportunidades e as vendas da sua empresa. Leva poucos minutos.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -122,26 +118,6 @@ export function CaptureForm() {
             />
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="name">Seu nome</Label>
-              <Input
-                id="name"
-                name="name"
-                placeholder="Ex.: Maria Souza"
-                autoComplete="name"
-                required
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                aria-invalid={Boolean(state.fieldErrors?.name)}
-                aria-describedby={state.fieldErrors?.name ? "name-error" : undefined}
-              />
-              {state.fieldErrors?.name ? (
-                <p id="name-error" role="alert" className="text-destructive text-sm">
-                  {state.fieldErrors.name}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="flex flex-col gap-2">
               <Label htmlFor="companyName">Nome da empresa</Label>
               <Input
                 id="companyName"
@@ -167,8 +143,15 @@ export function CaptureForm() {
               ) : null}
             </div>
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="website">Site da empresa</Label>
+            <div className="border-brand-blue/30 bg-brand-blue/5 flex flex-col gap-2 rounded-md border p-4">
+              <Label htmlFor="website" className="text-base font-bold">
+                Site da empresa
+              </Label>
+              <p id="website-importance" className="text-foreground text-sm">
+                <strong>Este é o campo mais importante.</strong> Analisamos o seu site
+                para identificar automaticamente seus gargalos e preencher boa parte do
+                diagnóstico por você. Com o site, o resultado é muito mais preciso.
+              </p>
               <Input
                 id="website"
                 name="website"
@@ -179,7 +162,9 @@ export function CaptureForm() {
                 onChange={(event) => setWebsite(event.target.value)}
                 aria-invalid={Boolean(state.fieldErrors?.website)}
                 aria-describedby={
-                  state.fieldErrors?.website ? "website-error" : "website-hint"
+                  state.fieldErrors?.website
+                    ? "website-error website-importance"
+                    : "website-importance website-hint"
                 }
               />
               {state.fieldErrors?.website ? (
@@ -191,27 +176,6 @@ export function CaptureForm() {
                   Não tem site? Sem problema — você pode continuar sem informar.
                 </p>
               )}
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="email">E-mail</Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                placeholder="voce@email.com.br"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                aria-invalid={Boolean(state.fieldErrors?.email)}
-                aria-describedby={state.fieldErrors?.email ? "email-error" : undefined}
-              />
-              {state.fieldErrors?.email ? (
-                <p id="email-error" role="alert" className="text-destructive text-sm">
-                  {state.fieldErrors.email}
-                </p>
-              ) : null}
             </div>
 
             <div className="flex flex-col gap-2">
@@ -252,8 +216,8 @@ export function CaptureForm() {
                 LGPD_CONSENT_VERSION em src/server/start-diagnostic.ts. */}
             <p className="text-muted-foreground text-xs">
               Ao continuar, você concorda em receber este diagnóstico e contato comercial
-              da Job Content por e-mail sobre o Plano
-              Comercial Inteligente em 90 Dias™. Tratamos seus dados conforme a LGPD.
+              da Job Content sobre o Plano Comercial Inteligente em 90 Dias™.
+              Tratamos seus dados conforme a LGPD.
             </p>
 
             <SubmitButton />

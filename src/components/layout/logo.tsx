@@ -12,8 +12,8 @@ const INTRINSIC_WIDTH = 2000;
 const INTRINSIC_HEIGHT = 559;
 
 type LogoProps = {
-  /** "default" para o cabeçalho, "lg" para a tela inicial (logo maior). */
-  size?: "default" | "lg";
+  /** "default" para o cabeçalho, "md" para o hero da captura, "lg" para logo grande. */
+  size?: "default" | "md" | "lg";
   /**
    * "light" força o logo para branco sólido (filtro CSS) — o arquivo
    * original é colorido (azul + cinza-escuro) pensado para fundo claro;
@@ -28,6 +28,7 @@ type LogoProps = {
 
 const HEIGHT_CLASS: Record<NonNullable<LogoProps["size"]>, string> = {
   default: "h-9",
+  md: "h-12 sm:h-14",
   lg: "h-16 sm:h-20",
 };
 
