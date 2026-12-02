@@ -3,6 +3,7 @@ import "server-only";
 import type { RdConversionIdentifier } from "@/lib/rd-station/config";
 import { RD_CUSTOM_FIELDS, RD_NATIVE_FIELDS, RD_QUIZ_FIELDS } from "@/lib/rd-station/field-map";
 import type { RdQuizAnswers } from "@/lib/rd-station/quiz-answers";
+import { isBrazilianNationalNumber } from "@/lib/validation/phone";
 
 /** Nenhum campo de texto enviado ao RD Station passa disso — proteção simples contra payload injection/campos gigantes (seção 16). */
 const MAX_FIELD_LENGTH = 300;
@@ -75,17 +76,28 @@ function clean(value: string | null | undefined, maxLength = MAX_FIELD_LENGTH): 
 const ALLOWED_QUIZ_FIELDS = new Set(Object.values(RD_QUIZ_FIELDS));
 
 /**
- * Telefone no padrão exigido pela RD (+55DDDNÚMERO, ex.: +5511999998888)
- * — o lead guarda como foi digitado, com máscara: "(44) 99709-3737".
- * 10/11 dígitos = DDD + número brasileiro; 12/13 começando com 55 = já tem
- * o código do país. Qualquer outro formato vai como veio (nunca descarta).
+ * Converte para o formato E.164 que o Telefone Principal (`phone`) da RD
+ * valida: "+" + código do país + DDD + número (ex.: +5544997093737).
+ * O lead guarda como foi digitado, com máscara: "(44) 99709-3737".
+ *
+ * ESTRITO de propósito: devolve undefined (nunca o valor original) quando
+ * não dá para chegar a um E.164 válido — a RD recusa a conversão inteira
+ * (400) por causa de um telefone malformado, então é melhor não mandar o
+ * campo. Aceita: DDD + número brasileiro (10 fixo ou 11 celular, DDD 11–99,
+ * celular começando em 9), os mesmos já com 55 na frente, ou um E.164
+ * internacional já pronto ("+" e 8 a 15 dígitos, sem zero inicial).
  */
 export function toRdPhone(value: string | undefined): string | undefined {
   if (!value) return undefined;
-  const digits = value.replace(/\D/g, "");
-  if (digits.length === 10 || digits.length === 11) return `+55${digits}`;
-  if ((digits.length === 12 || digits.length === 13) && digits.startsWith("55")) return `+${digits}`;
-  return value;
+  const trimmed = value.trim();
+  const digits = trimmed.replace(/\D/g, "");
+
+  if (trimmed.startsWith("+")) {
+    return /^[1-9]\d{7,14}$/.test(digits) ? `+${digits}` : undefined;
+  }
+
+  const national = (digits.length === 12 || digits.length === 13) && digits.startsWith("55") ? digits.slice(2) : digits;
+  return isBrazilianNationalNumber(national) ? `+55${national}` : undefined;
 }
 
 /**
@@ -116,6 +128,12 @@ export function buildRdStationConversionPayload(
 
   const mobilePhone = toRdPhone(clean(lead.mobilePhone));
   if (mobilePhone) payload[RD_NATIVE_FIELDS.mobilePhone] = mobilePhone;
+
+  // Versão B: o lead pode não ter e-mail. O RD exige e-mail OU `phone` (o
+  // telefone principal) — `mobile_phone`/`personal_phone` não contam como
+  // identificador. Por isso o telefone sempre vai também em `phone`.
+  const mainPhone = mobilePhone ?? personalPhone;
+  if (mainPhone) payload[RD_NATIVE_FIELDS.phone] = mainPhone;
 
   const jobTitle = clean(lead.jobTitle);
   if (jobTitle) payload[RD_NATIVE_FIELDS.jobTitle] = jobTitle;

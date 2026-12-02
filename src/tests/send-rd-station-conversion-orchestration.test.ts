@@ -336,6 +336,8 @@ describe("sendRdStationCaptureConversion — envio do formulário inicial", () =
     const [payloadArg] = sendConversion.mock.calls[0];
     expect(payloadArg).not.toHaveProperty("email");
     expect(payloadArg.mobile_phone).toBe("+5544997093737");
+    // O RD só aceita e-mail OU `phone` como identificador (mobile_phone sozinho dá 400).
+    expect(payloadArg.phone).toBe("+5544997093737");
     expect(payloadArg.conversion_identifier).toBe("plano-comercial-90-dias-captura");
   });
 

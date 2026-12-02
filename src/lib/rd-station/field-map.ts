@@ -16,6 +16,8 @@ export const RD_NATIVE_FIELDS = {
   conversionIdentifier: "conversion_identifier",
   email: "email",
   name: "name",
+  /** Telefone principal — junto com o e-mail, é um dos identificadores aceitos pela conversão (testado: só mobile_phone dá 400 AT_LEAST_ONE_REQUIRED). */
+  phone: "phone",
   personalPhone: "personal_phone",
   mobilePhone: "mobile_phone",
   jobTitle: "job_title",

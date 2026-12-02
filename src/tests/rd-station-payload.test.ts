@@ -179,7 +179,13 @@ describe("buildRdStationConversionPayload — dados do contato (quando disponív
     expect(toRdPhone("(44) 99709-3737")).toBe("+5544997093737");
     expect(toRdPhone("(11) 3265-4321")).toBe("+551132654321");
     expect(toRdPhone("5544997093737")).toBe("+5544997093737");
-    expect(toRdPhone("123")).toBe("123");
+    expect(toRdPhone("+5544997093737")).toBe("+5544997093737");
+    expect(toRdPhone("+1 (415) 555-0132")).toBe("+14155550132");
+    // Formato que não vira E.164 válido nunca é enviado (a RD recusaria a conversão toda).
+    expect(toRdPhone("123")).toBeUndefined();
+    expect(toRdPhone("(00) 99709-3737")).toBeUndefined();
+    expect(toRdPhone("(44) 89709-3737")).toBeUndefined(); // 11 dígitos que não é celular (não começa com 9)
+    expect(toRdPhone("+55")).toBeUndefined();
     expect(toRdPhone(undefined)).toBeUndefined();
   });
 
