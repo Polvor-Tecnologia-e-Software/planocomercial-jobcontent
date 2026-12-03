@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { startDiagnosticSchema } from "@/lib/validation/start-diagnostic";
 
 const baseInput = {
-  companyName: "CodeBit Tecnologia",
   website: "",
   keywords: "consultoria financeira, planejamento tributário, abertura de empresa, contabilidade, assessoria fiscal",
   utmSource: "",
@@ -35,19 +34,6 @@ describe("startDiagnosticSchema", () => {
     const result = startDiagnosticSchema.safeParse({
       ...baseInput,
       website: "não é um site",
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it("rejeita nome de empresa muito curto", () => {
-    const result = startDiagnosticSchema.safeParse({ ...baseInput, companyName: "A" });
-    expect(result.success).toBe(false);
-  });
-
-  it("rejeita nome de empresa ausente", () => {
-    const result = startDiagnosticSchema.safeParse({
-      ...baseInput,
-      companyName: undefined,
     });
     expect(result.success).toBe(false);
   });
@@ -86,16 +72,10 @@ describe("startDiagnosticSchema", () => {
     }
   });
 
-  it("apara espaços em branco do nome da empresa", () => {
-    const result = startDiagnosticSchema.safeParse({
-      ...baseInput,
-      companyName: "  CodeBit  ",
-    });
-
+  it("não pede nome da empresa (versão B) e ignora o que vier", () => {
+    const result = startDiagnosticSchema.safeParse({ ...baseInput, companyName: "CodeBit" });
     expect(result.success).toBe(true);
-    if (result.success) {
-      expect(result.data.companyName).toBe("CodeBit");
-    }
+    if (result.success) expect(result.data).not.toHaveProperty("companyName");
   });
 
   describe("keywords", () => {

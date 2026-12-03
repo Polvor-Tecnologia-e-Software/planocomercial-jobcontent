@@ -16,10 +16,10 @@ vi.mock("@/server/actions/start-diagnostic-initial-state", () => ({
 const { CaptureForm } = await import("@/components/diagnostic/capture-form");
 
 describe("CaptureForm", () => {
-  it("exibe só empresa, site e palavras-chave — sem nome, e-mail nem telefone", () => {
+  it("exibe só site e palavras-chave — sem nome da pessoa, nome da empresa, e-mail nem telefone", () => {
     render(<CaptureForm />);
 
-    expect(screen.getByLabelText("Nome da empresa")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Nome da empresa")).not.toBeInTheDocument();
     expect(screen.getByLabelText(/Site da empresa/)).toBeInTheDocument();
     expect(screen.getByLabelText("Palavras-chave do negócio")).toBeInTheDocument();
     expect(screen.queryByLabelText("Seu nome")).not.toBeInTheDocument();
@@ -27,10 +27,9 @@ describe("CaptureForm", () => {
     expect(screen.queryByLabelText(/Telefone/)).not.toBeInTheDocument();
   });
 
-  it("marca empresa e palavras-chave como obrigatórias (site é opcional)", () => {
+  it("marca palavras-chave como obrigatórias (site é opcional)", () => {
     render(<CaptureForm />);
 
-    expect(screen.getByLabelText("Nome da empresa")).toBeRequired();
     expect(screen.getByLabelText("Palavras-chave do negócio")).toBeRequired();
     expect(screen.getByLabelText(/Site da empresa/)).not.toBeRequired();
   });

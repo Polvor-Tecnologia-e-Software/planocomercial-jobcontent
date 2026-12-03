@@ -56,15 +56,15 @@ describe("startDiagnostic", () => {
 
     const result = await startDiagnostic({
       name: "Maria Souza",
-      companyName: "CodeBit Tecnologia",
       website: "codebit.com.br",
       email: "maria@codebit.com.br",
       keywords,
       utm: { source: "google", medium: "cpc" },
     });
 
+    // Versão B: o nome da empresa não é perguntado — vem derivado do site.
     expect(findOrCreateCompany).toHaveBeenCalledWith({
-      company_name: "CodeBit Tecnologia",
+      company_name: "Codebit",
       website: "codebit.com.br",
       keywords,
     });
@@ -98,7 +98,6 @@ describe("startDiagnostic", () => {
   it("registra o consentimento LGPD (implícito) do lead assim que ele é criado", async () => {
     await startDiagnostic({
       name: "Maria Souza",
-      companyName: "CodeBit Tecnologia",
       website: "codebit.com.br",
       email: "maria@codebit.com.br",
       keywords: ["a", "b", "c", "d", "e"],
@@ -112,13 +111,12 @@ describe("startDiagnostic", () => {
 
     await startDiagnostic({
       name: "Maria Souza",
-      companyName: "Sem Site LTDA",
       email: "contato@semsite.com.br",
       keywords,
     });
 
     expect(findOrCreateCompany).toHaveBeenCalledWith({
-      company_name: "Sem Site LTDA",
+      company_name: "Sua empresa",
       website: null,
       keywords,
     });
@@ -127,7 +125,6 @@ describe("startDiagnostic", () => {
   it("registra o evento start_diagnostic com o diagnostic_id correto", async () => {
     await startDiagnostic({
       name: "Maria Souza",
-      companyName: "CodeBit Tecnologia",
       website: "codebit.com.br",
       email: "maria@codebit.com.br",
       keywords: ["a", "b", "c", "d", "e"],
@@ -148,7 +145,6 @@ describe("startDiagnostic", () => {
     await expect(
       startDiagnostic({
         name: "Maria Souza",
-        companyName: "CodeBit",
         email: "maria@codebit.com.br",
         keywords: ["a", "b", "c", "d", "e"],
       }),

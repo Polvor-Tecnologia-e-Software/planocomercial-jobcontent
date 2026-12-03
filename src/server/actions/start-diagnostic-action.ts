@@ -22,7 +22,7 @@ function readTrackingCookie(value: string | undefined): string | undefined {
  * limitar abuso do formulário público, que dispara custo de IA e de crawl). */
 const RATE_LIMIT = { limit: 5, windowSeconds: 600 };
 
-type FieldName = "companyName" | "website" | "keywords";
+type FieldName = "website" | "keywords";
 
 // Só o tipo é exportado daqui — um arquivo "use server" só pode exportar
 // funções async (confirmado por erro de build real nesta versão do
@@ -50,7 +50,6 @@ export async function startDiagnosticAction(
   formData: FormData,
 ): Promise<StartDiagnosticActionState> {
   const parsed = startDiagnosticSchema.safeParse({
-    companyName: formData.get("companyName"),
     website: formData.get("website"),
     keywords: formData.get("keywords"),
     utmSource: formData.get("utm_source"),
@@ -65,7 +64,7 @@ export async function startDiagnosticAction(
 
     for (const issue of parsed.error.issues) {
       const key = issue.path[0];
-      if (key === "companyName" || key === "website" || key === "keywords") {
+      if (key === "website" || key === "keywords") {
         // Mantém a primeira mensagem por campo.
         fieldErrors[key] ??= issue.message;
       }
@@ -115,7 +114,6 @@ export async function startDiagnosticAction(
 
   try {
     const diagnostic = await startDiagnostic({
-      companyName: parsed.data.companyName,
       website: parsed.data.website,
       keywords: parsed.data.keywords,
       utm: formHasUtm

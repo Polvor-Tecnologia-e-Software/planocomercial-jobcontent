@@ -64,7 +64,6 @@ export function CaptureForm() {
   );
   const searchParams = useSearchParams();
 
-  const [companyName, setCompanyName] = useState("");
   const [website, setWebsite] = useState("");
   const [keywords, setKeywords] = useState("");
 
@@ -116,32 +115,6 @@ export function CaptureForm() {
               name="utm_term"
               value={searchParams.get("utm_term") ?? ""}
             />
-
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="companyName">Nome da empresa</Label>
-              <Input
-                id="companyName"
-                name="companyName"
-                placeholder="Ex.: CodeBit Tecnologia"
-                autoComplete="organization"
-                required
-                value={companyName}
-                onChange={(event) => setCompanyName(event.target.value)}
-                aria-invalid={Boolean(state.fieldErrors?.companyName)}
-                aria-describedby={
-                  state.fieldErrors?.companyName ? "companyName-error" : undefined
-                }
-              />
-              {state.fieldErrors?.companyName ? (
-                <p
-                  id="companyName-error"
-                  role="alert"
-                  className="text-destructive text-sm"
-                >
-                  {state.fieldErrors.companyName}
-                </p>
-              ) : null}
-            </div>
 
             <div className="border-brand-blue/30 bg-brand-blue/5 flex flex-col gap-2 rounded-md border p-4">
               <Label htmlFor="website" className="text-base font-bold">
@@ -216,8 +189,8 @@ export function CaptureForm() {
                 LGPD_CONSENT_VERSION em src/server/start-diagnostic.ts. */}
             <p className="text-muted-foreground text-xs">
               Ao continuar, você concorda em receber este diagnóstico e contato comercial
-              da Job Content sobre o Plano Comercial Inteligente em 90 Dias™.
-              Tratamos seus dados conforme a LGPD.
+              da Job Content sobre o Plano Comercial Inteligente em 90 Dias™. Tratamos
+              seus dados conforme a LGPD.
             </p>
 
             <SubmitButton />

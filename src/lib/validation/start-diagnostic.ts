@@ -67,15 +67,6 @@ function splitKeywords(value: string): string[] {
 }
 
 export const startDiagnosticSchema = z.object({
-  companyName: z.preprocess(
-    toStringOrEmpty,
-    z
-      .string()
-      .trim()
-      .min(2, "Informe o nome da sua empresa.")
-      .max(200, "Esse nome está muito longo."),
-  ),
-
   // Opcional (seção 4 do BRD: "aceitar ausência de site").
   website: z.preprocess(
     (value) => emptyToUndefined(toStringOrEmpty(value)),

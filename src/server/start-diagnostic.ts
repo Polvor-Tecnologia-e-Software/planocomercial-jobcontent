@@ -1,5 +1,6 @@
 import "server-only";
 
+import { deriveCompanyName } from "@/lib/derive-company-name";
 import { analyticsEvents, companies, diagnostics, leads } from "@/lib/database";
 import type { DiagnosticRow } from "@/types/tables";
 
@@ -18,7 +19,6 @@ const LGPD_CONSENT_VERSION = "capture-form-implicit-v2";
 export type StartDiagnosticInput = {
   /** Opcional — a versão B não pede nome nem e-mail na captura inicial. */
   name?: string;
-  companyName: string;
   /** Opcional — seção 4 do BRD: "aceitar ausência de site". */
   website?: string;
   email?: string;
@@ -54,7 +54,8 @@ export async function startDiagnostic(
   input: StartDiagnosticInput,
 ): Promise<DiagnosticRow> {
   const company = await companies.findOrCreateCompany({
-    company_name: input.companyName,
+    // A versão B não pergunta o nome da empresa: nome provisório derivado do site.
+    company_name: deriveCompanyName(input.website),
     website: input.website ?? null,
     keywords: input.keywords,
   });
